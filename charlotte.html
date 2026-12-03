@@ -944,6 +944,73 @@ const EVALM=[
  ["On range 135 billes dans des sacs de 9. Reste-t-il des billes ?","non, 135 est divisible par 9",["oui, il en reste 5","oui, il en reste 1","non, car 135 finit par 5"],"1 + 3 + 5 = 9 → 135 = 9 × 15 : 15 sacs pleins."],
 ];
 function genEval(){return Math.random()<.5?genQCM(EVALP,'Éval · présent','ep'):genQCM(EVALM,'Éval · multiples','em')}
+/* ============ LES PRÉPOSITIONS ============ */
+// [phrase, préposition, autres mots de la phrase (pas des prépositions)]
+const PREP_FIND=[
+ ["Le chat dort sous le lit.","sous",["chat","dort","lit"]],
+ ["Je regarde sous la table.","sous",["regarde","la","table"]],
+ ["Le livre est posé sur la table.","sur",["livre","posé","table"]],
+ ["Malik vient avec son frère.","avec",["vient","son","frère"]],
+ ["Nous partirons après le repas.","après",["partirons","le","repas"]],
+ ["Il s'entraîne pour gagner.","pour",["entraîne","gagner","il"]],
+ ["Léa est absente à cause de la pluie.","à cause de",["absente","est","pluie"]],
+ ["Le ballon est tombé derrière la maison.","derrière",["ballon","tombé","maison"]],
+ ["Il a travaillé sans pause.","sans",["travaillé","a","pause"]],
+ ["Tom habite chez sa grand-mère.","chez",["habite","sa","grand-mère"]],
+ ["La voiture roule vers la mer.","vers",["voiture","roule","mer"]],
+ ["Je lis pendant les vacances.","pendant",["lis","les","vacances"]],
+ ["Le chien court dans le jardin.","dans",["chien","court","jardin"]],
+ ["Elle s'assoit entre ses deux amies.","entre",["assoit","deux","amies"]],
+ ["Range ton vélo devant le garage.","devant",["range","vélo","garage"]],
+ ["Il a réussi grâce à ses efforts.","grâce à",["réussi","ses","efforts"]],
+ ["L'avion vole au-dessus de la ville.","au-dessus de",["avion","vole","ville"]],
+ ["Je me lève tôt afin de prendre le bus.","afin de",["lève","tôt","bus"]],
+ ["Le vélo est appuyé contre le mur.","contre",["vélo","appuyé","mur"]],
+ ["Nous mangeons avant le film.","avant",["mangeons","le","film"]],
+];
+// [phrase avec la préposition en MAJUSCULES, sens, explication]
+const PREP_SENS=[
+ ["Le livre est posé SUR la table.","le lieu","Où est le livre ? sur la table → <b>le lieu</b>."],
+ ["Le chat dort SOUS le lit.","le lieu","Où dort le chat ? → <b>le lieu</b>."],
+ ["Tom habite CHEZ sa grand-mère.","le lieu","Où habite Tom ? → <b>le lieu</b>."],
+ ["Le chien court DANS le jardin.","le lieu","Où court le chien ? → <b>le lieu</b>."],
+ ["Nous partirons APRÈS lui.","le temps","Quand partirons-nous ? → <b>le temps</b>."],
+ ["Je lis PENDANT les vacances.","le temps","Quand est-ce que je lis ? → <b>le temps</b>."],
+ ["Nous mangeons AVANT le film.","le temps","Quand mangeons-nous ? → <b>le temps</b>."],
+ ["Il s'entraîne POUR gagner.","le but","Dans quel but s'entraîne-t-il ? → <b>le but</b>."],
+ ["Je me lève tôt AFIN DE prendre le bus.","le but","Pourquoi faire ? pour prendre le bus → <b>le but</b>."],
+ ["Léa est absente À CAUSE DE la pluie.","la cause","Pourquoi est-elle absente ? à cause de la pluie → <b>la cause</b>."],
+ ["Il a réussi GRÂCE À ses efforts.","la cause","Pourquoi a-t-il réussi ? grâce à ses efforts → <b>la cause</b>."],
+ ["Malik vient AVEC son frère.","la manière","Comment vient-il ? avec son frère → <b>la manière</b>."],
+ ["Il a travaillé SANS pause.","la manière","Comment a-t-il travaillé ? sans pause → <b>la manière</b>."],
+ ["Elle écrit AVEC un stylo bleu.","la manière","Comment écrit-elle ? → <b>la manière</b>."],
+];
+const PREP_SENS_ALL=["le lieu","le temps","le but","la cause","la manière"];
+// [phrase à trou, bonne préposition, mauvaises (qui ne vont pas), explication]
+const PREP_TROU=[
+ ["Je bois de l'eau ___ un verre.","dans",["sur","après","pendant"],"On boit <b>dans</b> un verre."],
+ ["Il est parti ___ dire au revoir.","sans",["sous","chez","vers"],"Il n'a pas dit au revoir : il est parti <b>sans</b> dire au revoir."],
+ ["Je vais ___ le médecin.","chez",["sur","sans","pendant"],"On va <b>chez</b> quelqu'un."],
+ ["Le cartable est ___ mon dos.","sur",["pendant","chez","sans"],"Le cartable est porté <b>sur</b> le dos."],
+ ["J'ai dormi ___ toute la nuit.","pendant",["sous","chez","contre"],"<b>Pendant</b> indique une durée : toute la nuit."],
+ ["Il porte un parapluie ___ ne pas être mouillé.","pour",["chez","sous","vers"],"Le but : <b>pour</b> ne pas être mouillé."],
+ ["La rivière coule ___ la mer.","vers",["chez","pendant","sans"],"Elle va en direction de la mer : <b>vers</b>."],
+ ["Le match est annulé ___ l'orage.","à cause de",["afin de","sans","chez"],"La cause : <b>à cause de</b> l'orage."],
+ ["Je travaille ___ réussir mon contrôle.","afin de",["à cause de","chez","sous"],"Le but : <b>afin de</b> réussir."],
+ ["Le ballon est passé ___ les deux poteaux.","entre",["chez","pendant","sans"],"Au milieu des deux poteaux : <b>entre</b>."],
+ ["Le soleil se cache ___ les nuages.","derrière",["pendant","chez","afin de"],"Le soleil est caché <b>derrière</b> les nuages."],
+ ["Les oiseaux volent ___ des arbres.","au-dessus",["pendant","chez","sans"],"Plus haut que les arbres : <b>au-dessus des</b> arbres."],
+];
+function genPrep(){
+  const r=Math.random();
+  if(r<.4){const [p,a,d]=pick(PREP_FIND);
+    return {key:'pf'+p,type:'choice',kicker:'Les prépositions',prompt:`Quelle est la <b>préposition</b> ?<div class="big" style="font-size:1.4rem;margin-top:8px">${esc(p)}</div>`,options:shuffle([a,...d]),answer:a,
+      explain:`<b>${esc(a)}</b> est la préposition : un mot invariable suivi d'un groupe nominal, d'un pronom ou d'un verbe à l'infinitif.`};}
+  if(r<.7){const [p,a,e]=pick(PREP_SENS);
+    return {key:'ps'+p,type:'choice',kicker:'À quoi sert la préposition ?',prompt:`Que exprime la préposition en majuscules ?<div class="big" style="font-size:1.4rem;margin-top:8px">${esc(p)}</div>`,options:shuffle(PREP_SENS_ALL.slice()),answer:a,explain:e};}
+  const [p,a,d,e]=pick(PREP_TROU);
+  return {key:'pt'+p,type:'choice',kicker:'Complète avec une préposition',prompt:`<div class="big" style="font-size:1.4rem">${esc(p.replace('___','……'))}</div>`,options:shuffle([a,...d]),answer:a,explain:e};
+}
 const genSci=()=>genQCM(SCI,'Sciences','s');
 const genGeo=()=>Math.random()<.35?genCarte():genQCM(GEO,'Géographie','g');
 function genHist(){
@@ -1261,6 +1328,7 @@ function calcKey(v){
 
 /* ============ Modules ============ */
 const MEMO={
+ prep:`<h3>Les prépositions</h3><p>Les prépositions sont des <b>mots invariables</b> qui <b>introduisent un complément</b> et le relient à un autre mot de la phrase.</p><p>Je regarde <b>sous</b> la table. → complément circonstanciel<br>Camille range la salle <b>de</b> jeu. → complément du nom</p><p>💡 <b>Astuce :</b> une préposition est toujours suivie d'un <b>groupe nominal</b>, d'un <b>pronom</b> ou d'un <b>verbe à l'infinitif</b>.</p><p><b>Elles peuvent exprimer :</b><br>📍 le <b>lieu</b> : Le livre est posé <b>sur</b> la table.<br>⏰ le <b>temps</b> : Nous partirons <b>après</b> lui.<br>🎯 le <b>but</b> : Il s'entraîne <b>pour</b> gagner.<br>❓ la <b>cause</b> : Léa est absente <b>à cause de</b> la pluie.<br>🤝 la <b>manière</b> : Malik vient <b>avec</b> son frère.</p><p><b>Exemples :</b> à, dans, par, pour, en, vers, avec, de, sans, sous, sur, avant, après, pendant, contre, chez, entre, derrière, devant, loin de, à cause de, afin de, au-dessus de, grâce à…</p><p><b>Défi :</b> Le ballon est tombé <b>derrière</b> la maison <b>dans</b> le jardin. · Il a travaillé <b>durant</b> la soirée <b>sans</b> pause.</p>`,
  digestion:`<h3>La digestion</h3><p><b>Le trajet des aliments (le tube digestif) :</b> la <b>bouche</b> → l’<b>œsophage</b> → l’<b>estomac</b> → l’<b>intestin grêle</b> → le <b>gros intestin</b> (côlon) → l’<b>anus</b>.</p><p>Autour, des organes qui aident : les <b>glandes salivaires</b> (la salive), le <b>foie</b> (la bile) et le <b>pancréas</b> (les sucs pancréatiques). Les aliments ne passent pas dedans.</p><p><b>Ce qu’il faut retenir :</b> dans le corps, les aliments deviennent des <b>nutriments</b> grâce à une transformation <b>chimique</b>.</p><p>• Dans l’<b>estomac</b>, grâce aux <b>sucs gastriques</b>.<br>• Dans l’<b>intestin grêle</b>, grâce aux <b>sucs pancréatiques</b> et à la <b>bile</b>, déversés par le pancréas et le foie.</p><p>Les nutriments traversent la <b>paroi de l’intestin grêle</b> pour aller <b>nourrir</b> les autres organes. Les <b>déchets</b> qui restent sont évacués par l’<b>anus</b> sous forme d’<b>excréments</b>.</p>`,
  rhone:`<h3>Le Rhône, un fleuve puissant</h3><p>Un <b>fleuve</b> est un cours d’eau qui, avec ses <b>affluents</b>, aboutit à la <b>mer</b>.</p><p><b>Son voyage :</b> il naît au <b>glacier de la Furka</b> (massif du Saint-Gothard, Alpes <b>suisses</b>), traverse le <b>lac Léman</b> et <b>Genève</b>, puis le massif du <b>Jura</b>. À <b>Lyon</b>, il reçoit la <b>Saône</b>. À <b>Arles</b>, il se divise en <b>2 bras</b> et forme un <b>delta</b> (la Camargue), puis se jette dans la <b>mer Méditerranée</b>.</p><p><b>Les chiffres :</b> <b>812 km</b> au total, dont <b>545 km</b> en France. Affluents cités : l’Isère, la Saône, la Durance, la Drôme.</p><p><b>Les 5 grands fleuves français :</b> la Loire (1 012 km, le plus long), la Seine (776 km), le Rhône (le plus <b>puissant</b>), la Garonne, le Rhin.</p><p><b>Un fleuve capricieux :</b> son débit varie entre 1 500 et 10 000 m³ par seconde, ce qui provoque des <b>crues</b> dévastatrices.</p><p><b>Une voie de passage :</b> la vallée du Rhône relie l’Europe du Nord et du Sud, Lyon et Marseille (routes, voies ferrées, autoroute).</p>`,
  inv:`<h3>Les mots invariables</h3><p>Un mot <b>invariable</b> ne change jamais : pas de <b>s</b> au pluriel, pas de <b>e</b> au féminin. Il faut donc l’apprendre <b>par cœur</b>, une fois pour toutes.</p><p><b>Mes astuces :</b> beaucoup de mots en <b>-ment</b> et <b>-tant</b> / <b>-dant</b> (cependant, pendant, autant), des accents à retenir (<b>très, près, après, déjà, là</b>), et des mots collés ou séparés (<b>aujourd’hui</b>, <b>peut-être</b>, <b>parce que</b> en deux mots).</p><p><b>La liste de la classe (103 mots) :</b> afin, ailleurs, ainsi, alors, après, assez, à travers, aujourd’hui, auparavant, auprès, aussi, aussitôt, autant, autour, autrefois, autrement, avant, beaucoup, bientôt, ceci, cela, ça, cependant, certes, c’est-à-dire, chaque, chez, combien, comme, comment, d’abord, d’accord, davantage, debout, dehors, déjà, demain, depuis, derrière, désormais, devant, dont, dorénavant, durant, encore, en effet, enfin, ensuite, entre, envers, environ, exprès, fois, guère, hélas, hier, ici, jamais, jusqu’à, là, là-bas, longtemps, lorsque, maintenant, mais, mieux, moins, néanmoins, parce que, parfois, parmi, partout, pendant, personne, peu, peut-être, plusieurs, plutôt, pourquoi, pourtant, près, presque, puis, quand, quelquefois, quoique, seulement, sitôt, soudain, souvent, surtout, tant mieux, tant pis, tôt, tard, toujours, tout à coup, tout à fait, très, trop, vers, volontiers, vraiment.</p><p>Méthode : je lis le mot, je le cache, je l’écris, je vérifie. 5 mots par jour suffisent !</p>`,
@@ -1677,6 +1745,7 @@ function genR1789(){
 
 const MODS=[
  {id:'evalpm',sub:'fr',name:'Évaluation : présent et multiples',desc:'Révisions pour le contrôle : conjugaison et maths',glyph:'✓',gen:genEval},
+ {id:'prep',sub:'fr',name:'Les prépositions',desc:'Trouver, comprendre et compléter',glyph:'sur',gen:genPrep},
  {id:'inv',sub:'fr',name:'Mots invariables',desc:'Écoute, phrases à trou et bien écrit ?',glyph:'très',gen:genInv},
  {id:'conj',sub:'fr',name:'Conjugaison',desc:'Présent, futur, imparfait, passé composé',glyph:'je…',gen:genConj},
  {id:'nature',sub:'fr',name:'Nature des mots',desc:'Nom, verbe, adjectif, adverbe…',glyph:'Aa',gen:genNature},
@@ -1699,6 +1768,7 @@ const MODS=[
  {id:'anglais',sub:'en',name:'Anglais',desc:'Mots, phrases et petite grammaire, avec écoute',glyph:'Hi!',gen:genEn},
 ];
 const METHODS={
+ prep:"Je cherche le petit mot invariable qui est juste avant un groupe nominal, un pronom ou un verbe à l'infinitif. Pour trouver ce qu'il exprime, je pose la question : où ? (lieu), quand ? (temps), pour quoi faire ? (but), pourquoi ? (cause), comment ? (manière).",
  digestion:"Je suis le chemin d'une bouchée de pomme : bouche, œsophage, estomac, intestin grêle, gros intestin, anus. Je me rappelle que le foie et le pancréas sont à côté et envoient leurs sucs.",
  rhone:"Je suis le Rhône de sa source à la mer : Suisse (Furka, Léman, Genève), Lyon (la Saône), Arles (2 bras, delta), Méditerranée.",
  inv:"J'écoute le mot, je le relis dans la phrase, puis je regarde bien les pièges : un accent (très, après), une lettre muette (toujours, longtemps), un mot collé ou en deux morceaux (aujourd'hui, parce que).",
