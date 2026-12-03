@@ -4,12 +4,13 @@ const CONFIGURED=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/VOTRE|xxxx/i.test(CF
 const SB=(CONFIGURED&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const APP_KEYS={jade:'jade-atelier-v2',mael:'mael-quete-v1',lanahee:'lanahee-royaume-v1',lila:'lila-club-v1'};
+const APP_KEYS={jade:'jade-atelier-v2',mael:'mael-quete-v1',lanahee:'lanahee-royaume-v1',lila:'lila-club-v1',charlotte:'charlotte-atelier-v1'};
 // Les ateliers existants : une page par enfant
 const ATELIERS={
   jade:{first_name:'Jade',grade:'CM2',page:'jade.html',btn:'Mon atelier',cls:'fr'},
   mael:{first_name:'Mael',grade:'CE1',page:'mael.html',btn:'Ma quête',cls:''},
   lila:{first_name:'Lila',grade:'CM1',page:'lila.html',btn:'Mon club',cls:'fr'},
+  charlotte:{first_name:'Charlotte',grade:'CM2',page:'charlotte.html',btn:'Mon atelier',cls:'fr'},
   lanahee:{first_name:'Lanahée',grade:'CP',page:'lanahee.html',btn:'Mon royaume',cls:''}
 };
 async function currentUser(){if(!SB)return null;const {data:{session}}=await SB.auth.getSession();return session?session.user:null}
